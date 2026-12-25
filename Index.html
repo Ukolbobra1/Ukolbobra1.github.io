@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MichaelCraft</title>
+
+<!-- РЕТРО-СТИЛЬ -->
+<script>
+(()=>{var r=["@font-face{font-family:'Minecraft Rus';src:url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');font-display:swap}","*,*::before,*::after{font-family:'Minecraft Rus','Courier New',monospace!important;-webkit-font-smoothing:none!important;font-smooth:never!important;text-rendering:optimizeSpeed!important}","html,body{background:#ffffff!important;color:#000000!important;font-size:12px!important;line-height:1.45!important}","a,a:link{color:#0000cc!important;text-decoration:underline!important}","a:visited{color:#551a8b!important}","a:hover{color:#cc0000!important}","table{border-collapse:collapse!important}","table td,table th{border:1px solid #003366!important}","th,thead,header{background:#003366!important;color:#ffffff!important}","button,input[type=button],input[type=submit],input[type=reset],.btn,[role=button]{background:#d4d0c8!important;color:#000000!important;border-top:2px solid #ffffff!important;border-left:2px solid #ffffff!important;border-right:2px solid #808080!important;border-bottom:2px solid #808080!important;padding:3px 9px!important;font-family:'Minecraft Rus','Courier New',monospace!important;font-size:12px!important;cursor:pointer!important;border-radius:0!important;box-shadow:none!important}","input,textarea,select{background:#ffffff!important;color:#000000!important;border:1px solid #003366!important;border-radius:0!important}","img,video,canvas{image-rendering:pixelated!important}","::selection{background:#003366!important;color:#ffffff!important}","*{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}"];var s=document.createElement("style");s.textContent=r.join("");document.head.appendChild(s);})();
+</script>
+
+<style>
+/* ============ БАЗА ============ */
+html, body { margin: 0 !important; padding: 0 !important; height: 100% !important; overflow: hidden !important; background: #000 !important; touch-action: none; -webkit-user-select: none; user-select: none; }
+#app { position: fixed; inset: 0; }
+#game { display: block; width: 100%; height: 100%; cursor: crosshair; outline: none; touch-action: none; }
+
+/* ============ HUD ============ */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); mix-blend-mode: difference; }
+#crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff; }
+#crosshair::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+#crosshair::after  { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+
+#info { position: absolute; top: 12px; left: 12px; background: #d4d0c8; color: #000; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; min-width: 200px; }
+#info .title { background: #003366; color: #fff; padding: 2px 6px; font-weight: bold; font-size: 12px; }
+#info .body { padding: 6px 8px; line-height: 1.5; }
+
+#hotbar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: #d4d0c8; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; pointer-events: none; z-index: 30; }
+.slot { width: 46px; height: 46px; position: relative; background: #8c8c8c; border-top: 2px solid #404040; border-left: 2px solid #404040; border-right: 2px solid #fff; border-bottom: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
+.slot img { width: 34px; height: 34px; image-rendering: pixelated; }
+.slot .num { position: absolute; top: 1px; left: 3px; font-size: 10px; color: #fff; background: rgba(0,0,0,.55); padding: 0 2px; }
+.slot.active { outline: 2px solid #003366; outline-offset: -3px; background: #a0a0a0; }
+
+/* ============ МЕНЮ ============ */
+.menu-screen { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; padding-top: 10vh; background: rgba(0, 0, 0, 0.72); pointer-events: auto; }
+.menu-screen.hidden { display: none; }
+.mc-title { color: #ffffff; font-size: 52px; font-weight: bold; letter-spacing: 8px; text-align: center; filter: drop-shadow(4px 4px 0 #000000); margin-bottom: 4px; position: relative; line-height: 1.1; user-select: none; }
+.mc-title.small { font-size: 36px; letter-spacing: 4px; margin-bottom: 30px; }
+.mc-splash { color: #ffff00; font-size: 16px; position: absolute; left: 70%; top: 60%; white-space: nowrap; pointer-events: none; transform: rotate(-18deg); transform-origin: left center; filter: drop-shadow(2px 2px 0 #3f3f00); animation: splash-bounce 0.55s ease-in-out infinite alternate; }
+@keyframes splash-bounce { from { transform: rotate(-18deg) scale(1); } to { transform: rotate(-18deg) scale(1.15); } }
+.menu-buttons { display: flex; flex-direction: column; align-items: center; margin-top: 50px; }
+.mc-btn { display: block; width: 420px; max-width: 82vw; padding: 12px 20px; margin: 5px auto; background: #727272; color: #ffffff; border: 2px solid; border-color: #a8a8a8 #3f3f3f #3f3f3f #a8a8a8; text-align: center; cursor: pointer; font-size: 18px; user-select: none; transition: background 0.08s, color 0.08s; }
+.mc-btn:hover { background: #8a8a8a; border-color: #b8b8b8 #4f4f4f #4f4f4f #b8b8b8; color: #ffff00; }
+.mc-btn:active { border-color: #3f3f3f #a8a8a8 #a8a8a8 #3f3f3f; }
+.mc-btn.small { width: 280px; font-size: 16px; padding: 10px 16px; }
+.menu-footer { position: absolute; bottom: 12px; left: 14px; right: 14px; font-size: 12px; color: #bbbbbb; display: flex; justify-content: space-between; pointer-events: none; user-select: none; }
+.options-panel { width: 540px; max-width: 92vw; display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+.opt-row { display: flex; align-items: center; gap: 14px; color: #fff; font-size: 16px; }
+.opt-row label { width: 170px; text-align: right; color: #fff; }
+.opt-row .val { width: 60px; text-align: left; color: #ffff00; font-size: 16px; }
+.opt-divider { height: 2px; background: #444; margin: 4px 0; border-bottom: 1px solid #222; }
+
+/* ============ ПИКСЕЛЬНЫЕ ИНПУТЫ ============ */
+.pixel-range { -webkit-appearance: none !important; appearance: none !important; flex: 1; height: 20px !important; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; cursor: pointer; outline: none; font-size: 0; }
+.pixel-range::-webkit-slider-runnable-track { height: 10px; background: linear-gradient(to right, #7a9e3f var(--val, 0%), #3a3a3a var(--val, 0%)); border-top: 2px solid #1a1a1a; border-left: 2px solid #1a1a1a; border-right: 2px solid #6a6a6a; border-bottom: 2px solid #6a6a6a; box-sizing: border-box; }
+.pixel-range::-webkit-slider-thumb { -webkit-appearance: none !important; appearance: none !important; width: 14px; height: 20px; margin-top: -7px; background: #8a8a8a; border-top: 2px solid #c8c8c8; border-left: 2px solid #c8c8c8; border-right: 2px solid #404040; border-bottom: 2px solid #404040; cursor: pointer; box-sizing: border-box; }
+.pixel-range::-webkit-slider-thumb:hover { background: #9c9c9c; border-top-color: #d8d8d8; border-left-color: #d8d8d8; }
+.pixel-range::-webkit-slider-thumb:active { border-top-color: #404040; border-left-color: #404040; border-right-color: #c8c8c8; border-bottom-color: #c8c8c8; }
+.pixel-range::-moz-range-track { height: 10px; background: #3a3a3a; border-top: 2px solid #1a1a1a; border-left: 2px solid #1a1a1a; border-right: 2px solid #6a6a6a; border-bottom: 2px solid #6a6a6a; box-sizing: border-box; }
+.pixel-range::-moz-range-progress { height: 10px; background: #7a9e3f; border-top: 2px solid #5a7e1f; border-left: 2px solid #5a7e1f; border-right: 2px solid #a8d060; border-bottom: 2px solid #a8d060; box-sizing: border-box; }
+.pixel-range::-moz-range-thumb { width: 14px; height: 20px; background: #8a8a8a; border-top: 2px solid #c8c8c8; border-left: 2px solid #c8c8c8; border-right: 2px solid #404040; border-bottom: 2px solid #404040; border-radius: 0 !important; cursor: pointer; box-sizing: border-box; }
+.pixel-check { -webkit-appearance: none !important; appearance: none !important; width: 22px !important; height: 22px !important; min-width: 22px; background: #8a8a8a !important; border: 2px solid !important; border-color: #c8c8c8 #404040 #404040 #c8c8c8 !important; cursor: pointer; margin: 0 !important; padding: 0 !important; position: relative; box-sizing: border-box; outline: none; }
+.pixel-check:hover { background: #9c9c9c !important; }
+.pixel-check:active { border-color: #404040 #c8c8c8 #c8c8c8 #404040 !important; }
+.pixel-check:checked::after { content: ''; position: absolute; left: 4px; top: 0px; width: 6px; height: 12px; border-right: 3px solid #7a9e3f; border-bottom: 3px solid #7a9e3f; transform: rotate(45deg); }
+
+/* ============ БАННЕР ОШИБКИ POINTER LOCK ============ */
+#lockError { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100; max-width: 560px; background: #d4d0c8; color: #000; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; padding: 10px 14px; font-size: 12px; line-height: 1.5; text-align: center; }
+#lockError small { color: #444; }
+
+/* ============ МОБИЛЬНЫЕ КОНТРОЛЫ ============ */
+#mobileControls { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#mobileControls.hidden { display: none; }
+
+#joystickBase {
+  position: fixed; bottom: 30px; left: 30px;
+  width: 140px; height: 140px;
+  border-radius: 50% !important;
+  background: rgba(0,0,0,0.35);
+  border: 3px solid rgba(255,255,255,0.35);
+  touch-action: none; pointer-events: auto; box-sizing: border-box;
+  z-index: 60;
+}
+#joystickKnob {
+  position: absolute; top: 50%; left: 50%;
+  width: 56px; height: 56px;
+  margin-left: -28px; margin-top: -28px;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,0.45);
+  border: 3px solid rgba(255,255,255,0.75);
+  pointer-events: none; box-sizing: border-box;
+}
+
+#rightButtons {
+  position: fixed; bottom: 30px; right: 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  pointer-events: auto; z-index: 60;
+}
+
+.mob-btn {
+  width: 72px; height: 72px;
+  background: rgba(114,114,114,0.85);
+  color: #fff;
+  border: 2px solid;
+  border-color: #a8a8a8 #3f3f3f #3f3f3f #a8a8a8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  user-select: none;
+  touch-action: none;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.mob-btn.active {
+  background: rgba(138,138,138,0.95);
+  border-color: #3f3f3f #a8a8a8 #a8a8a8 #3f3f3f;
+  color: #ffff00;
+}
+.mob-btn.small { width: 48px; height: 48px; font-size: 20px; }
+
+#topLeftMobile {
+  position: fixed; top: 16px; left: 16px;
+  pointer-events: auto; z-index: 60;
+}
+
+/* Мобильные адаптации */
+body.mobile #info { display: none; }
+body.mobile #hotbar {
+  top: 16px; bottom: auto;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+body.mobile #hotbar .slot { width: 36px; height: 36px; }
+body.mobile #hotbar .slot img { width: 26px; height: 26px; }
+body.mobile #hotbar .slot .num { font-size: 9px; }
+body.mobile #hotbar .slot.active { outline-width: 2px; }
+
+/* ============ ПРЕДУПРЕЖДЕНИЕ О ПОРТРЕТЕ ============ */
+#portraitWarning {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.95);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  color: #fff; text-align: center;
+  font-size: 22px; line-height: 1.5;
+  padding: 20px;
+  pointer-events: auto;
+  opacity: 1;
+  transition: opacity 1.5s ease;
+}
+#portraitWarning.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+#portraitWarning.hidden { display: none; }
+#portraitWarning .icon { font-size: 80px; margin-bottom: 20px; animation: rot 2s ease-in-out infinite; }
+@keyframes rot { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+#portraitWarning small { font-size: 14px; color: #aaa; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="game" tabindex="0"></canvas>
+
+  <div id="hud">
+    <div id="crosshair"></div>
+    <div id="info">
+      <div class="title">MichaelCraft</div>
+      <div class="body">
+        <div>FPS: <span id="fpsVal">0</span></div>
+        <div>XYZ: <span id="posVal">—</span></div>
+        <div>Блок: <span id="blockVal">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <div id="mainMenu" class="menu-screen">
+    <div class="mc-title">
+      MICHAELCRAFT
+      <div class="mc-splash">Now with blocks!</div>
+    </div>
+    <div class="menu-buttons">
+      <div class="mc-btn" id="btnSingleplayer">Singleplayer</div>
+      <div class="mc-btn" id="btnOptions">Options...</div>
+      <div class="mc-btn" id="btnQuit">Quit Game</div>
+    </div>
+    <div class="menu-footer">
+      <span>MichaelCraft 1.0</span>
+      <span>Browser Edition</span>
+    </div>
+  </div>
+
+  <!-- НАСТРОЙКИ -->
+  <div id="optionsMenu" class="menu-screen hidden">
+    <div class="mc-title small">Options</div>
+    <div class="options-panel">
+      <div class="opt-row"><label>FOV</label><input type="range" class="pixel-range" id="optFov" min="60" max="110" step="1" value="72"><span class="val" id="optFovVal">72</span></div>
+      <div class="opt-row"><label>Sensitivity</label><input type="range" class="pixel-range" id="optSens" min="0.2" max="3" step="0.1" value="1"><span class="val" id="optSensVal">1.0</span></div>
+      <div class="opt-row"><label>Render Distance</label><input type="range" class="pixel-range" id="optRender" min="2" max="8" step="1" value="8"><span class="val" id="optRenderVal">8</span></div>
+      <div class="opt-row"><label>Master Volume</label><input type="range" class="pixel-range" id="optVol" min="0" max="100" step="5" value="80"><span class="val" id="optVolVal">80%</span></div>
+      <div class="opt-divider"></div>
+      <div class="opt-row"><label>Invert Y</label><input type="checkbox" class="pixel-check" id="optInvertY"><span class="val"></span></div>
+      <div class="opt-row"><label>Fullscreen</label><input type="checkbox" class="pixel-check" id="optFullscreen"><span class="val"></span></div>
+    </div>
+    <div class="mc-btn small" id="btnOptionsDone">Done</div>
+  </div>
+
+  <!-- ПАУЗА -->
+  <div id="pauseMenu" class="menu-screen hidden">
+    <div class="mc-title small">Game Menu</div>
+    <div class="menu-buttons" style="margin-top: 20px;">
+      <div class="mc-btn" id="btnResume">Back to Game</div>
+      <div class="mc-btn" id="btnPauseOptions">Options...</div>
+      <div class="mc-btn" id="btnMainMenu">Back to Main Menu</div>
+    </div>
+  </div>
+
+  <!-- МОБИЛЬНЫЕ КОНТРОЛЫ -->
+  <div id="mobileControls" class="hidden">
+    <div id="joystickBase"><div id="joystickKnob"></div></div>
+    <div id="rightButtons">
+      <div class="mob-btn" id="btnSprint">»</div>
+      <div class="mob-btn" id="btnPlace">■</div>
+      <div class="mob-btn" id="btnJump">▲</div>
+    </div>
+    <div id="topLeftMobile">
+      <div class="mob-btn small" id="btnMobileMenu">☰</div>
+    </div>
+  </div>
+
+  <!-- ПРЕДУПРЕЖДЕНИЕ О ПОРТРЕТЕ -->
+  <div id="portraitWarning" class="hidden">
+    <div class="icon">📱</div>
+    <div>Поверните телефон горизонтально</div>
+    <small>Так играть удобнее — все кнопки на своих местах</small>
+  </div>
+
+  <div id="lockError" style="display:none;"></div>
+  <div id="hotbar"></div>
+</div>
+
+<script type="module">
+/* =========================================================
+   МОБИЛЬНАЯ ДЕТЕКЦИЯ
+   ========================================================= */
+const isMobile = (window.matchMedia('(pointer: coarse)').matches && 'ontouchstart' in window)
+              || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+if (isMobile) document.body.classList.add('mobile');
+
+/* =========================================================
+   ЗАГРУЗКА THREE.JS
+   ========================================================= */
+const CDNS = [
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
+  'https://esm.sh/three@0.160.0',
+  'https://cdn.skypack.dev/three@0.160.0',
+];
+
+async function loadThree() {
+  const failed = [];
+  for (let i = 0; i < CDNS.length; i++) {
+    const url = CDNS[i];
+    try {
+      const mod = await import(/* @vite-ignore */ url);
+      const T = mod.default && mod.default.Scene ? mod.default : mod;
+      if (T && T.Scene && T.WebGLRenderer) {
+        console.log('[MichaelCraft] Three.js загружен:', url);
+        return T;
+      }
+      failed.push(url + ' (нет Scene/WebGLRenderer)');
+    } catch (e) {
+      console.warn('[MichaelCraft] CDN недоступен:', url, e.message);
+      failed.push(url + ' — ' + e.message);
+    }
+  }
+  document.getElementById('mainMenu').innerHTML =
+    '<div class="mc-title small">Ошибка</div>' +
+    '<div style="color:#fff;text-align:center;max-width:560px;padding:20px;line-height:1.6;">' +
+    '<b>Не удалось загрузить Three.js.</b><br>Проверьте интернет / блокировщик / VPN.' +
+    '<br><small style="color:#aaa">' + failed.join('<br>') + '</small></div>';
+  throw new Error('MichaelCraft: all CDNs failed');
+}
+
+const THREE = await loadThree();
+
+/* =========================================================
+   КОНСТАНТЫ
+   ========================================================= */
+const CHUNK = 16;
+const HEIGHT = 64;
+const WORLD_CHUNKS = 8;
+const WORLD = CHUNK * WORLD_CHUNKS;
+const SEED = 1337;
+
+const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LOG = 4, LEAVES = 5,
+      PLANKS = 6, SAND = 7, COBBLE = 8, BRICK = 9, GLASS = 10, BEDROCK = 11;
+
+/* =========================================================
+   ХЕШ / ШУМ
+   ========================================================= */
+function hash2(x, y, s) {
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s);
+  const c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s) {
+  let v = 0, amp = 0.5, f = 1;
+  for (let i = 0; i < 4; i++) { v += amp * vnoise(x * f, y * f, s + i * 31); amp *= 0.5; f *= 2; }
+  return v / 0.9375;
+}
+function terrainHeight(wx, wz) {
+  const n = fbm(wx / 48, wz / 48, SEED);
+  return Math.floor(18 + n * 22);
+}
+
+/* =========================================================
+   АТЛАС ТЕКСТУР
+   ========================================================= */
+const TILE = 16, ATLAS_N = 4;
+const atlasCanvas = document.createElement('canvas');
+atlasCanvas.width = atlasCanvas.height = TILE * ATLAS_N;
+const actx = atlasCanvas.getContext('2d');
+actx.imageSmoothingEnabled = false;
+
+function vary(base, amt, r) {
+  const d = (r - 0.5) * 2 * amt;
+  const c = v => Math.max(0, Math.min(255, Math.round(v + d)));
+  return 'rgb(' + c(base[0]) + ',' + c(base[1]) + ',' + c(base[2]) + ')';
+}
+function drawTile(ti, fn) {
+  const ox = (ti % ATLAS_N) * TILE, oy = Math.floor(ti / ATLAS_N) * TILE;
+  for (let y = 0; y < TILE; y++)
+    for (let x = 0; x < TILE; x++) {
+      const col = fn(x, y);
+      if (col) { actx.fillStyle = col; actx.fillRect(ox + x, oy + y, 1, 1); }
+    }
+}
+
+drawTile(0, (x, y) => vary([94, 168, 50], 25, hash2(x, y, 101)));
+drawTile(1, (x, y) => {
+  const gh = 3 + Math.floor(hash2(x, 0, 202) * 3);
+  if (y < gh) return vary([94, 168, 50], 25, hash2(x, y, 101));
+  return vary([139, 90, 43], 22, hash2(x, y, 303));
+});
+drawTile(2, (x, y) => vary([139, 90, 43], 22, hash2(x, y, 303)));
+drawTile(3, (x, y) => vary([128, 128, 128], 18, hash2(x, y, 404)));
+drawTile(4, (x, y) => {
+  const d = Math.sqrt((x - 7.5) ** 2 + (y - 7.5) ** 2);
+  const ring = Math.sin(d * 1.6) * 0.5 + 0.5;
+  return vary([176, 140, 79], 28, ring * 0.5 + hash2(x, y, 505) * 0.5);
+});
+drawTile(5, (x, y) => {
+  const stripe = (x % 3 === 0) ? 0.35 : 0.55 + hash2(x, y, 606) * 0.3;
+  return vary([107, 79, 42], 25, stripe);
+});
+drawTile(6, (x, y) => vary([45, 107, 31], 30, hash2(x, y, 707)));
+drawTile(7, (x, y) => {
+  const line = (y % 4 === 0) ? 0.3 : 0.55 + hash2(x, y, 808) * 0.25;
+  return vary([176, 136, 80], 22, line);
+});
+drawTile(8, (x, y) => vary([224, 208, 144], 18, hash2(x, y, 909)));
+drawTile(9, (x, y) => {
+  const cell = hash2(Math.floor(x / 4), Math.floor(y / 4), 1010);
+  const edge = (x % 4 === 0 || y % 4 === 0) ? 0.3 : 0.65;
+  return vary([122, 122, 122], 30, edge * 0.5 + cell * 0.5);
+});
+drawTile(10, (x, y) => {
+  const row = Math.floor(y / 4);
+  const offset = (row % 2) * 4;
+  const bx = (x + offset) % 8;
+  const by = y % 4;
+  if (bx === 0 || by === 0) return vary([180, 170, 160], 15, hash2(x, y, 1111));
+  return vary([160, 72, 56], 20, hash2(x, y, 1212));
+});
+drawTile(11, (x, y) => {
+  const edge = (x === 0 || x === 15 || y === 0 || y === 15);
+  if (edge) return 'rgba(210,235,255,0.95)';
+  const shine = ((x + y) % 12 === 0) ? 0.75 : 0.28;
+  return 'rgba(200,230,255,' + shine + ')';
+});
+drawTile(12, (x, y) => vary([64, 64, 64], 25, hash2(x, y, 1313)));
+
+const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+atlasTex.colorSpace = THREE.SRGBColorSpace;
+atlasTex.magFilter = THREE.NearestFilter;
+atlasTex.minFilter = THREE.NearestFilter;
+atlasTex.generateMipmaps = false;
+atlasTex.wrapS = atlasTex.wrapT = THREE.ClampToEdgeWrapping;
+atlasTex.needsUpdate = true;
+
+/* =========================================================
+   БЛОКИ
+   ========================================================= */
+const BLOCKS = {
+  [GRASS]:   { name: 'Трава',    top: 0,  side: 1,  bottom: 2 },
+  [DIRT]:    { name: 'Земля',    top: 2,  side: 2,  bottom: 2 },
+  [STONE]:   { name: 'Камень',   top: 3,  side: 3,  bottom: 3 },
+  [LOG]:     { name: 'Бревно',   top: 4,  side: 5,  bottom: 4 },
+  [LEAVES]:  { name: 'Листва',   top: 6,  side: 6,  bottom: 6 },
+  [PLANKS]:  { name: 'Доски',    top: 7,  side: 7,  bottom: 7 },
+  [SAND]:    { name: 'Песок',    top: 8,  side: 8,  bottom: 8 },
+  [COBBLE]:  { name: 'Булыжник', top: 9,  side: 9,  bottom: 9 },
+  [BRICK]:   { name: 'Кирпич',   top: 10, side: 10, bottom: 10 },
+  [GLASS]:   { name: 'Стекло',   top: 11, side: 11, bottom: 11, transparent: true },
+  [BEDROCK]: { name: 'Бедрок',   top: 12, side: 12, bottom: 12 },
+};
+const HOTBAR = [GRASS, DIRT, STONE, LOG, PLANKS, COBBLE, BRICK, GLASS, SAND];
+
+/* =========================================================
+   ЧАНКИ
+   ========================================================= */
+const chunks = new Map();
+const chunkKey = (cx, cz) => cx + ',' + cz;
+const idx = (x, y, z) => (y * CHUNK + z) * CHUNK + x;
+
+function getChunk(cx, cz) {
+  const k = chunkKey(cx, cz);
+  let c = chunks.get(k);
+  if (!c) { c = new Uint8Array(CHUNK * CHUNK * HEIGHT); chunks.set(k, c); }
+  return c;
+}
+function getBlock(wx, wy, wz) {
+  if (wy < 0 || wy >= HEIGHT) return AIR;
+  const cx = Math.floor(wx / CHUNK), cz = Math.floor(wz / CHUNK);
+  if (cx < 0 || cx >= WORLD_CHUNKS || cz < 0 || cz >= WORLD_CHUNKS) return AIR;
+  const c = chunks.get(chunkKey(cx, cz));
+  if (!c) return AIR;
+  return c[idx(wx - cx * CHUNK, wy, wz - cz * CHUNK)];
+}
+function setBlock(wx, wy, wz, b) {
+  if (wy < 0 || wy >= HEIGHT) return;
+  const cx = Math.floor(wx / CHUNK), cz = Math.floor(wz / CHUNK);
+  if (cx < 0 || cx >= WORLD_CHUNKS || cz < 0 || cz >= WORLD_CHUNKS) return;
+  const c = chunks.get(chunkKey(cx, cz));
+  if (c) c[idx(wx - cx * CHUNK, wy, wz - cz * CHUNK)] = b;
+}
+
+/* =========================================================
+   ГЕНЕРАЦИЯ
+   ========================================================= */
+function generateWorld() {
+  for (let cx = 0; cx < WORLD_CHUNKS; cx++)
+    for (let cz = 0; cz < WORLD_CHUNKS; cz++) {
+      const chunk = getChunk(cx, cz);
+      for (let x = 0; x < CHUNK; x++)
+        for (let z = 0; z < CHUNK; z++) {
+          const wx = cx * CHUNK + x, wz = cz * CHUNK + z;
+          const h = terrainHeight(wx, wz);
+          for (let y = 0; y < HEIGHT; y++) {
+            let b = AIR;
+            if (y === 0) b = BEDROCK;
+            else if (y < h - 4) b = STONE;
+            else if (y < h - 1) b = DIRT;
+            else if (y === h - 1) b = (h < 26 ? SAND : GRASS);
+            chunk[idx(x, y, z)] = b;
+          }
+        }
+    }
+  plantTrees();
+}
+function plantTrees() {
+  for (let x = 4; x < WORLD - 4; x++)
+    for (let z = 4; z < WORLD - 4; z++) {
+      if (hash2(x, z, 7777) > 0.012) continue;
+      let y = HEIGHT - 1;
+      while (y > 0 && getBlock(x, y, z) === AIR) y--;
+      if (getBlock(x, y, z) !== GRASS) continue;
+      const trunkH = 4 + Math.floor(hash2(x, z, 555) * 3);
+      for (let i = 1; i <= trunkH; i++)
+        if (y + i < HEIGHT) setBlock(x, y + i, z, LOG);
+      const topY = y + trunkH;
+      for (let dy = -2; dy <= 1; dy++) {
+        const r = dy <= -1 ? 2 : 1;
+        for (let dx = -r; dx <= r; dx++)
+          for (let dz = -r; dz <= r; dz++) {
+            if (dx === 0 && dz === 0 && dy <= 0) continue;
+            const lx = x + dx, ly = topY + dy, lz = z + dz;
+            if (getBlock(lx, ly, lz) === AIR) setBlock(lx, ly, lz, LEAVES);
+          }
+      }
+    }
+}
+
+/* =========================================================
+   МЕШИ
+   ========================================================= */
+const FACES = [
+  { dir: [ 1, 0, 0], corners: [[1,0,1],[1,0,0],[1,1,0],[1,1,1]], face: 'side',   shade: 0.62 },
+  { dir: [-1, 0, 0], corners: [[0,0,0],[0,0,1],[0,1,1],[0,1,0]], face: 'side',   shade: 0.62 },
+  { dir: [ 0, 1, 0], corners: [[0,1,1],[1,1,1],[1,1,0],[0,1,0]], face: 'top',    shade: 1.00 },
+  { dir: [ 0,-1, 0], corners: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], face: 'bottom', shade: 0.50 },
+  { dir: [ 0, 0, 1], corners: [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], face: 'side',   shade: 0.82 },
+  { dir: [ 0, 0,-1], corners: [[1,0,0],[0,0,0],[0,1,0],[1,1,0]], face: 'side',   shade: 0.82 },
+];
+function addFace(t, x, y, z, face, tile) {
+  const base = t.pos.length / 3;
+  const c = tile % ATLAS_N, r = Math.floor(tile / ATLAS_N);
+  const u0 = c / ATLAS_N, u1 = (c + 1) / ATLAS_N;
+  const v0 = 1 - (r + 1) / ATLAS_N, v1 = 1 - r / ATLAS_N;
+  const uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const corners = face.corners, dir = face.dir, s = face.shade;
+  for (let i = 0; i < 4; i++) {
+    t.pos.push(x + corners[i][0], y + corners[i][1], z + corners[i][2]);
+    t.norm.push(dir[0], dir[1], dir[2]);
+    t.uv.push(uvs[i][0], uvs[i][1]);
+    t.col.push(s, s, s);
+  }
+  t.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+}
+const opaqueMat = new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true });
+const transMat = new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+
+function makeMesh(data, material) {
+  if (data.pos.length === 0) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(data.pos, 3));
+  g.setAttribute('normal',   new THREE.Float32BufferAttribute(data.norm, 3));
+  g.setAttribute('uv',       new THREE.Float32BufferAttribute(data.uv, 2));
+  g.setAttribute('color',    new THREE.Float32BufferAttribute(data.col, 3));
+  g.setIndex(data.idx);
+  g.computeBoundingSphere();
+  return new THREE.Mesh(g, material);
+}
+
+function buildChunkMesh(cx, cz) {
+  const chunk = chunks.get(chunkKey(cx, cz));
+  const out = [];
+  if (!chunk) return out;
+  const opaque = { pos: [], norm: [], uv: [], col: [], idx: [] };
+  const trans  = { pos: [], norm: [], uv: [], col: [], idx: [] };
+  for (let y = 0; y < HEIGHT; y++)
+    for (let z = 0; z < CHUNK; z++)
+      for (let x = 0; x < CHUNK; x++) {
+        const b = chunk[idx(x, y, z)];
+        if (b === AIR) continue;
+        const def = BLOCKS[b];
+        if (!def) continue;
+        const isTrans = !!def.transparent;
+        const target = isTrans ? trans : opaque;
+        const wx = cx * CHUNK + x, wz = cz * CHUNK + z;
+        for (let f = 0; f < 6; f++) {
+          const face = FACES[f];
+          if (y === 0 && face.dir[1] === -1) continue;
+          const nb = getBlock(wx + face.dir[0], y + face.dir[1], wz + face.dir[2]);
+          if (nb !== AIR) {
+            const nd = BLOCKS[nb];
+            if (!nd || !nd.transparent) continue;
+            if (isTrans) continue;
+          }
+          addFace(target, x, y, z, face, def[face.face]);
+        }
+      }
+  const om = makeMesh(opaque, opaqueMat);
+  if (om) { om.position.set(cx * CHUNK, 0, cz * CHUNK); out.push(om); }
+  const tm = makeMesh(trans, transMat);
+  if (tm) { tm.position.set(cx * CHUNK, 0, cz * CHUNK); out.push(tm); }
+  return out;
+}
+
+const chunkMeshes = new Map();
+function rebuildChunk(cx, cz) {
+  if (cx < 0 || cx >= WORLD_CHUNKS || cz < 0 || cz >= WORLD_CHUNKS) return;
+  const key = chunkKey(cx, cz);
+  const old = chunkMeshes.get(key);
+  if (old) for (const m of old) { scene.remove(m); m.geometry.dispose(); }
+  const meshes = buildChunkMesh(cx, cz);
+  chunkMeshes.set(key, meshes);
+  for (const m of meshes) scene.add(m);
+}
+function markDirty(wx, wz) {
+  const cx = Math.floor(wx / CHUNK), cz = Math.floor(wz / CHUNK);
+  rebuildChunk(cx, cz);
+  const lx = wx - cx * CHUNK, lz = wz - cz * CHUNK;
+  if (lx === 0) rebuildChunk(cx - 1, cz);
+  if (lx === CHUNK - 1) rebuildChunk(cx + 1, cz);
+  if (lz === 0) rebuildChunk(cx, cz - 1);
+  if (lz === CHUNK - 1) rebuildChunk(cx, cz + 1);
+}
+
+/* =========================================================
+   СЦЕНА / КАМЕРА / РЕНДЕР
+   ========================================================= */
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8ec5e8);
+scene.fog = new THREE.Fog(0x8ec5e8, 45, 105);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 220);
+camera.rotation.order = 'YXZ';
+
+const highlight = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004, 1.004, 1.004)),
+  new THREE.LineBasicMaterial({ color: 0x000000 })
+);
+highlight.visible = false;
+scene.add(highlight);
+
+/* =========================================================
+   НАСТРОЙКИ
+   ========================================================= */
+const settings = { fov: 72, sensitivity: 1.0, renderDistance: 8, volume: 80, invertY: false, fullscreen: false };
+
+function applyFov() { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
+function applyRenderDistance() {
+  const d = settings.renderDistance * 16;
+  scene.fog.near = d * 0.7;
+  scene.fog.far = d;
+  camera.far = d + 50;
+  camera.updateProjectionMatrix();
+}
+applyFov();
+applyRenderDistance();
+
+/* =========================================================
+   ИГРОК
+   ========================================================= */
+const player = {
+  pos: new THREE.Vector3(64.5, 50, 64.5),
+  vel: new THREE.Vector3(),
+  yaw: 0, pitch: 0,
+  onGround: false,
+  width: 0.6, height: 1.8, eye: 1.62
+};
+let selectedBlock = GRASS;
+let targetBlock = null;
+
+/* =========================================================
+   ВИРТУАЛЬНЫЕ ВХОДЫ (мобильные)
+   ========================================================= */
+const virtual = { mx: 0, mz: 0, jump: false, sprint: false };
+
+/* =========================================================
+   ГЕНЕРАЦИЯ МИРА + СПАВН
+   ========================================================= */
+generateWorld();
+let spawnX = 64, spawnZ = 64;
+let spawnY = HEIGHT - 1;
+while (spawnY > 0 && getBlock(spawnX, spawnY, spawnZ) !== GRASS) spawnY--;
+if (spawnY <= 0) {
+  spawnY = HEIGHT - 1;
+  while (spawnY > 0 && getBlock(spawnX, spawnY, spawnZ) === AIR) spawnY--;
+}
+player.pos.set(spawnX + 0.5, spawnY + 1, spawnZ + 0.5);
+
+for (let cx = 0; cx < WORLD_CHUNKS; cx++)
+  for (let cz = 0; cz < WORLD_CHUNKS; cz++)
+    rebuildChunk(cx, cz);
+
+/* =========================================================
+   ФИЗИКА
+   ========================================================= */
+function collidesAt(x, y, z, w, h) {
+  const minX = Math.floor(x - w), maxX = Math.floor(x + w);
+  const minY = Math.floor(y),     maxY = Math.floor(y + h);
+  const minZ = Math.floor(z - w), maxZ = Math.floor(z + w);
+  for (let by = minY; by <= maxY; by++)
+    for (let bz = minZ; bz <= maxZ; bz++)
+      for (let bx = minX; bx <= maxX; bx++)
+        if (getBlock(bx, by, bz) !== AIR) return true;
+  return false;
+}
+
+function moveWithCollision(dt) {
+  const p = player.pos;
+  const w = player.width / 2, h = player.height;
+  const dx = player.vel.x * dt;
+  p.x += dx;
+  if (collidesAt(p.x, p.y, p.z, w, h)) { p.x -= dx; player.vel.x = 0; }
+  const dz = player.vel.z * dt;
+  p.z += dz;
+  if (collidesAt(p.x, p.y, p.z, w, h)) { p.z -= dz; player.vel.z = 0; }
+  const dy = player.vel.y * dt;
+  p.y += dy;
+  if (collidesAt(p.x, p.y, p.z, w, h)) {
+    if (player.vel.y <= 0) { p.y = Math.floor(p.y) + 1; player.onGround = true; }
+    else { p.y -= dy; }
+    player.vel.y = 0;
+  } else {
+    player.onGround = false;
+  }
+  if (p.y < -10) {
+    p.set(spawnX + 0.5, spawnY + 1, spawnZ + 0.5);
+    player.vel.set(0, 0, 0);
+  }
+}
+
+/* =========================================================
+   КЛАВИАТУРА (десктоп)
+   ========================================================= */
+const keys = {};
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code.startsWith('Digit')) {
+    const n = parseInt(e.code.slice(5), 10);
+    if (n >= 1 && n <= HOTBAR.length) selectSlot(n - 1);
+  }
+  if (e.code === 'Escape') {
+    if (!optionsMenu.classList.contains('hidden')) {
+      e.preventDefault();
+      showScreen(optionsFrom === 'pause' ? pauseMenu : mainMenu);
+    } else if (gameStarted && !pauseMenu.classList.contains('hidden')) {
+      e.preventDefault();
+      if (fallbackMode) showScreen(null); else requestLock();
+    }
+  }
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+/* =========================================================
+   POINTER LOCK (десктоп) + FALLBACK
+   ========================================================= */
+let fallbackMode = false;
+let mouseDragActive = false;
+let lastMouseX = 0, lastMouseY = 0;
+
+function showLockError(msg) {
+  const el = document.getElementById('lockError');
+  if (!el) return;
+  el.innerHTML = '⚠ ' + msg +
+    '<br><small>Режим «мышь по удержанию»: зажмите ЛКМ и тяните — камера. ' +
+    'Короткий клик ЛКМ — сломать. ПКМ — поставить.</small>';
+  el.style.display = 'block';
+}
+function onLockFailed(err) {
+  console.warn('[MichaelCraft] pointer lock failed:', err);
+  showLockError('Не удалось захватить курсор' + (err && err.message ? ': ' + err.message : '.'));
+  fallbackMode = true;
+  gameStarted = true;
+  showScreen(null);
+  try { canvas.focus(); } catch (_) {}
+}
+function requestLock() {
+  if (document.pointerLockElement) return;
+  const attempt = (el, next) => {
+    try {
+      const p = el.requestPointerLock();
+      if (p && typeof p.then === 'function') {
+        p.then(() => console.log('[MichaelCraft] lock ok:', el.id || el.tagName))
+         .catch(err => next ? next(err) : onLockFailed(err));
+      }
+    } catch (err) { next ? next(err) : onLockFailed(err); }
+  };
+  attempt(canvas, err => {
+    console.warn('[MichaelCraft] canvas lock failed, trying body:', err);
+    attempt(document.body, err2 => onLockFailed(err2));
+  });
+}
+
+canvas.addEventListener('click', e => {
+  if (isMobile) return;
+  requestLock();
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === canvas;
+  if (locked) {
+    gameStarted = true;
+    fallbackMode = false;
+    document.getElementById('lockError').style.display = 'none';
+    showScreen(null);
+  } else if (gameStarted && !fallbackMode) {
+    showScreen(pauseMenu);
+  }
+});
+document.addEventListener('pointerlockerror', () => {
+  console.warn('[MichaelCraft] pointerlockerror event');
+  if (!gameStarted) onLockFailed(new Error('pointerlockerror'));
+});
+
+/* =========================================================
+   МЫШЬ (десктоп)
+   ========================================================= */
+document.addEventListener('mousemove', e => {
+  if (isMobile) return;
+  const locked = document.pointerLockElement === canvas;
+  if (!locked && !(fallbackMode && mouseDragActive)) return;
+  const s = 0.0022 * settings.sensitivity;
+  const inv = settings.invertY ? -1 : 1;
+  if (locked) {
+    player.yaw   -= e.movementX * s;
+    player.pitch -= e.movementY * s * inv;
+  } else if (fallbackMode && mouseDragActive) {
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    player.yaw   -= dx * s;
+    player.pitch -= dy * s * inv;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  }
+  const lim = Math.PI / 2 - 0.01;
+  player.pitch = Math.max(-lim, Math.min(lim, player.pitch));
+});
+
+let mousedownTime = 0, mousedownX = 0, mousedownY = 0, didDrag = false;
+canvas.addEventListener('mousedown', e => {
+  if (isMobile) return;
+  if (fallbackMode && document.pointerLockElement !== canvas) {
+    if (e.button === 2) {
+      if (targetBlock) placeBlockAt(targetBlock);
+      e.preventDefault(); return;
+    }
+    if (e.button === 0) {
+      mousedownTime = performance.now();
+      mousedownX = e.clientX; mousedownY = e.clientY;
+      didDrag = false;
+      lastMouseX = e.clientX; lastMouseY = e.clientY;
+      mouseDragActive = true;
+      e.preventDefault(); return;
+    }
+    return;
+  }
+  if (document.pointerLockElement !== canvas) return;
+  if (!targetBlock) return;
+  if (e.button === 0) breakBlockAt(targetBlock);
+  else if (e.button === 2) placeBlockAt(targetBlock);
+});
+document.addEventListener('mouseup', e => {
+  if (isMobile) return;
+  if (fallbackMode && mouseDragActive) {
+    const dt = performance.now() - mousedownTime;
+    if (!didDrag && dt < 250 && e.button === 0 && targetBlock) breakBlockAt(targetBlock);
+    mouseDragActive = false; didDrag = false;
+  }
+});
+
+/* =========================================================
+   ТАЧ-УПРАВЛЕНИЕ (мобильные)
+   ========================================================= */
+function setupMobileControls() {
+  const joyBase = document.getElementById('joystickBase');
+  const joyKnob = document.getElementById('joystickKnob');
+  const JOY_RADIUS = 55;
+
+  let joyTouchId = null;
+
+  function updateJoy(cx, cy) {
+    const rect = joyBase.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    let dx = cx - centerX, dy = cy - centerY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > JOY_RADIUS) { dx = dx / dist * JOY_RADIUS; dy = dy / dist * JOY_RADIUS; }
+    joyKnob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    let nx = dx / JOY_RADIUS, ny = dy / JOY_RADIUS;
+    if (Math.hypot(nx, ny) < 0.15) { nx = 0; ny = 0; }
+    virtual.mx = nx;
+    virtual.mz = -ny;
+  }
+  function resetJoy() {
+    joyKnob.style.transform = '';
+    virtual.mx = 0; virtual.mz = 0;
+    joyTouchId = null;
+  }
+
+  joyBase.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (joyTouchId !== null) return;
+    const t = e.changedTouches[0];
+    joyTouchId = t.identifier;
+    updateJoy(t.clientX, t.clientY);
+  }, { passive: false });
+  joyBase.addEventListener('touchmove', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (joyTouchId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) { updateJoy(t.clientX, t.clientY); break; }
+    }
+  }, { passive: false });
+  joyBase.addEventListener('touchend', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (joyTouchId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyTouchId) { resetJoy(); break; }
+    }
+  }, { passive: false });
+  joyBase.addEventListener('touchcancel', resetJoy);
+
+  /* Кнопки */
+  const btnJump = document.getElementById('btnJump');
+  const btnPlace = document.getElementById('btnPlace');
+  const btnSprint = document.getElementById('btnSprint');
+  const btnMenu = document.getElementById('btnMobileMenu');
+
+  btnJump.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    virtual.jump = true;
+    btnJump.classList.add('active');
+  }, { passive: false });
+  btnJump.addEventListener('touchend', e => {
+    e.preventDefault(); e.stopPropagation();
+    virtual.jump = false;
+    btnJump.classList.remove('active');
+  }, { passive: false });
+  btnJump.addEventListener('touchcancel', () => {
+    virtual.jump = false; btnJump.classList.remove('active');
+  });
+
+  btnPlace.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    btnPlace.classList.add('active');
+    if (targetBlock) placeBlockAt(targetBlock);
+  }, { passive: false });
+  btnPlace.addEventListener('touchend', e => {
+    e.preventDefault(); e.stopPropagation();
+    btnPlace.classList.remove('active');
+  }, { passive: false });
+  btnPlace.addEventListener('touchcancel', () => btnPlace.classList.remove('active'));
+
+  btnSprint.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    virtual.sprint = !virtual.sprint;
+    btnSprint.classList.toggle('active', virtual.sprint);
+  }, { passive: false });
+
+  btnMenu.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (document.pointerLockElement) document.exitPointerLock();
+    showScreen(pauseMenu);
+  }, { passive: false });
+
+  /* Свайп по канвасу = обзор, тап = сломать */
+  let lookTouchId = null;
+  let lookLastX = 0, lookLastY = 0;
+  let lookStartX = 0, lookStartY = 0;
+  let lookStartTime = 0;
+
+  canvas.addEventListener('touchstart', e => {
+    if (!gameStarted) return;
+    if (lookTouchId !== null) return;
+    const t = e.changedTouches[0];
+    lookTouchId = t.identifier;
+    lookLastX = t.clientX; lookLastY = t.clientY;
+    lookStartX = t.clientX; lookStartY = t.clientY;
+    lookStartTime = performance.now();
+    e.preventDefault();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (lookTouchId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === lookTouchId) {
+        const dx = t.clientX - lookLastX;
+        const dy = t.clientY - lookLastY;
+        const s = 0.005 * settings.sensitivity;
+        const inv = settings.invertY ? -1 : 1;
+        player.yaw -= dx * s;
+        player.pitch -= dy * s * inv;
+        const lim = Math.PI / 2 - 0.01;
+        player.pitch = Math.max(-lim, Math.min(lim, player.pitch));
+        lookLastX = t.clientX; lookLastY = t.clientY;
+        e.preventDefault();
+        break;
+      }
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', e => {
+    if (lookTouchId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === lookTouchId) {
+        const dt = performance.now() - lookStartTime;
+        const dist = Math.hypot(t.clientX - lookStartX, t.clientY - lookStartY);
+        if (dt < 300 && dist < 12 && targetBlock) {
+          breakBlockAt(targetBlock);
+        }
+        lookTouchId = null;
+        break;
+      }
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchcancel', () => { lookTouchId = null; });
+
+  /* Хотбар: тап по слоту */
+  const hotbarEl = document.getElementById('hotbar');
+  hotbarEl.addEventListener('touchstart', e => {
+    for (const t of e.changedTouches) {
+      const target = document.elementFromPoint(t.clientX, t.clientY);
+      const slot = target && target.closest ? target.closest('.slot') : null;
+      if (slot) {
+        const i = [...hotbarEl.children].indexOf(slot);
+        if (i >= 0) { selectSlot(i); e.preventDefault(); break; }
+      }
+    }
+  }, { passive: false });
+}
+
+if (isMobile) setupMobileControls();
+
+/* =========================================================
+   ПОРТРЕТ / ЛАНДШАФТ + ПЛАВНОЕ ИСЧЕЗНОВЕНИЕ ЧЕРЕЗ 3 СЕК
+   ========================================================= */
+const portraitEl = document.getElementById('portraitWarning');
+let portraitTimer = null;
+let portraitFadeTimer = null;
+
+function checkOrientation() {
+  if (!isMobile) {
+    clearTimeout(portraitTimer);
+    clearTimeout(portraitFadeTimer);
+    portraitEl.classList.remove('fading');
+    portraitEl.classList.add('hidden');
+    return;
+  }
+
+  const portrait = window.innerHeight > window.innerWidth;
+
+  if (portrait) {
+    /* Сброс и показ заново */
+    clearTimeout(portraitTimer);
+    clearTimeout(portraitFadeTimer);
+    portraitEl.classList.remove('fading', 'hidden');
+
+    /* Через 3 секунды — плавно погасить (CSS transition 1.5s) */
+    portraitTimer = setTimeout(() => {
+      portraitEl.classList.add('fading');
+      /* После окончания анимации — полностью скрыть */
+      portraitFadeTimer = setTimeout(() => {
+        portraitEl.classList.add('hidden');
+      }, 1600);
+    }, 3000);
+  } else {
+    /* Повернули в ландшафт — скрыть сразу, без анимации */
+    clearTimeout(portraitTimer);
+    clearTimeout(portraitFadeTimer);
+    portraitEl.classList.remove('fading');
+    portraitEl.classList.add('hidden');
+  }
+}
+
+window.addEventListener('resize', checkOrientation);
+window.addEventListener('orientationchange', checkOrientation);
+checkOrientation();
+
+async function tryEnterFullscreenLandscape() {
+  try {
+    if (!document.fullscreenElement) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  } catch (e) { console.warn('[MichaelCraft] fullscreen:', e); }
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+    }
+  } catch (e) { console.warn('[MichaelCraft] orientation lock:', e); }
+}
+
+/* =========================================================
+   РЕЙКАСТ
+   ========================================================= */
+function raycastVoxel(origin, dir, maxDist) {
+  let x = Math.floor(origin.x), y = Math.floor(origin.y), z = Math.floor(origin.z);
+  const stepX = dir.x > 0 ? 1 : (dir.x < 0 ? -1 : 0);
+  const stepY = dir.y > 0 ? 1 : (dir.y < 0 ? -1 : 0);
+  const stepZ = dir.z > 0 ? 1 : (dir.z < 0 ? -1 : 0);
+  const tDeltaX = stepX !== 0 ? Math.abs(1 / dir.x) : Infinity;
+  const tDeltaY = stepY !== 0 ? Math.abs(1 / dir.y) : Infinity;
+  const tDeltaZ = stepZ !== 0 ? Math.abs(1 / dir.z) : Infinity;
+  let tMaxX = stepX > 0 ? (x + 1 - origin.x) * tDeltaX : (stepX < 0 ? (origin.x - x) * tDeltaX : Infinity);
+  let tMaxY = stepY > 0 ? (y + 1 - origin.y) * tDeltaY : (stepY < 0 ? (origin.y - y) * tDeltaY : Infinity);
+  let tMaxZ = stepZ > 0 ? (z + 1 - origin.z) * tDeltaZ : (stepZ < 0 ? (origin.z - z) * tDeltaZ : Infinity);
+  let normal = [0, 0, 0];
+  let t = 0;
+  while (t <= maxDist) {
+    const b = getBlock(x, y, z);
+    if (b !== AIR) return { x, y, z, block: b, normal };
+    if (tMaxX < tMaxY && tMaxX < tMaxZ) { x += stepX; t = tMaxX; tMaxX += tDeltaX; normal = [-stepX, 0, 0]; }
+    else if (tMaxY < tMaxZ) { y += stepY; t = tMaxY; tMaxY += tDeltaY; normal = [0, -stepY, 0]; }
+    else { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; normal = [0, 0, -stepZ]; }
+  }
+  return null;
+}
+
+function getTarget() {
+  const origin = camera.position.clone();
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  return raycastVoxel(origin, dir, 6);
+}
+
+function updateHighlight() {
+  const t = getTarget();
+  if (t) {
+    highlight.visible = true;
+    highlight.position.set(t.x + 0.5, t.y + 0.5, t.z + 0.5);
+    targetBlock = t;
+  } else {
+    highlight.visible = false;
+    targetBlock = null;
+  }
+}
+
+/* =========================================================
+   ЛОМАНИЕ / УСТАНОВКА
+   ========================================================= */
+function blockIntersectsPlayer(bx, by, bz) {
+  const p = player.pos, w = player.width / 2, h = player.height;
+  return !(bx + 1 <= p.x - w || bx >= p.x + w ||
+           by + 1 <= p.y     || by >= p.y + h ||
+           bz + 1 <= p.z - w || bz >= p.z + w);
+}
+
+function breakBlockAt(t) {
+  setBlock(t.x, t.y, t.z, AIR);
+  markDirty(t.x, t.z);
+}
+function placeBlockAt(t) {
+  const px = t.x + t.normal[0];
+  const py = t.y + t.normal[1];
+  const pz = t.z + t.normal[2];
+  if (getBlock(px, py, pz) !== AIR) return;
+  if (blockIntersectsPlayer(px, py, pz)) return;
+  setBlock(px, py, pz, selectedBlock);
+  markDirty(px, pz);
+}
+
+/* =========================================================
+   HOTBAR UI
+   ========================================================= */
+function tileDataURL(tileIndex) {
+  const c = document.createElement('canvas');
+  c.width = c.height = TILE;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const col = tileIndex % ATLAS_N, row = Math.floor(tileIndex / ATLAS_N);
+  g.drawImage(atlasCanvas, col * TILE, row * TILE, TILE, TILE, 0, 0, TILE, TILE);
+  return c.toDataURL();
+}
+
+const hotbarEl = document.getElementById('hotbar');
+HOTBAR.forEach((b, i) => {
+  const slot = document.createElement('div');
+  slot.className = 'slot' + (i === 0 ? ' active' : '');
+  const img = document.createElement('img');
+  img.src = tileDataURL(BLOCKS[b].side);
+  slot.appendChild(img);
+  const num = document.createElement('span');
+  num.className = 'num';
+  num.textContent = String(i + 1);
+  slot.appendChild(num);
+  slot.addEventListener('click', () => selectSlot(i));
+  hotbarEl.appendChild(slot);
+});
+
+function selectSlot(i) {
+  selectedBlock = HOTBAR[i];
+  [...hotbarEl.children].forEach((el, j) => el.classList.toggle('active', j === i));
+  updateInfo();
+}
+
+const fpsVal = document.getElementById('fpsVal');
+const posVal = document.getElementById('posVal');
+const blockVal = document.getElementById('blockVal');
+let fps = 0;
+function updateInfo() {
+  fpsVal.textContent = fps;
+  posVal.textContent = player.pos.x.toFixed(1) + ' / ' + player.pos.y.toFixed(1) + ' / ' + player.pos.z.toFixed(1);
+  blockVal.textContent = BLOCKS[selectedBlock] ? BLOCKS[selectedBlock].name : '—';
+}
+updateInfo();
+
+/* =========================================================
+   ОБНОВЛЕНИЕ ИГРОКА
+   ========================================================= */
+function isInGame() {
+  return mainMenu.classList.contains('hidden')
+      && pauseMenu.classList.contains('hidden')
+      && optionsMenu.classList.contains('hidden');
+}
+
+function updatePlayer(dt) {
+  const locked = document.pointerLockElement === canvas;
+  const canControl = locked || fallbackMode || (isMobile && gameStarted && isInGame());
+
+  let mx = 0, mz = 0;
+  if (canControl) {
+    if (keys['KeyW']) mz += 1;
+    if (keys['KeyS']) mz -= 1;
+    if (keys['KeyD']) mx += 1;
+    if (keys['KeyA']) mx -= 1;
+    if (isMobile) { mx += virtual.mx; mz += virtual.mz; }
+  }
+  const len = Math.hypot(mx, mz);
+  if (len > 1) { mx /= len; mz /= len; }
+
+  const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+  const right   = new THREE.Vector3( Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+  const wish = new THREE.Vector3().addScaledVector(forward, mz).addScaledVector(right, mx);
+  if (wish.lengthSq() > 0) wish.normalize();
+
+  const sprint = keys['ShiftLeft'] || keys['ShiftRight'] || (isMobile && virtual.sprint);
+  const speed = sprint ? 8.5 : 5.2;
+  const accel = player.onGround ? 14 : 4;
+  const k = Math.min(1, dt * accel);
+  player.vel.x += (wish.x * speed - player.vel.x) * k;
+  player.vel.z += (wish.z * speed - player.vel.z) * k;
+
+  player.vel.y -= 30 * dt;
+  if (player.vel.y < -55) player.vel.y = -55;
+
+  const jumpPressed = keys['Space'] || (isMobile && virtual.jump);
+  if (canControl && jumpPressed && player.onGround) {
+    player.vel.y = 9.0;
+    player.onGround = false;
+  }
+
+  moveWithCollision(dt);
+  camera.position.set(player.pos.x, player.pos.y + player.eye, player.pos.z);
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = player.pitch;
+}
+
+/* =========================================================
+   МЕНЮ
+   ========================================================= */
+const mainMenu    = document.getElementById('mainMenu');
+const optionsMenu = document.getElementById('optionsMenu');
+const pauseMenu   = document.getElementById('pauseMenu');
+const mobileControls = document.getElementById('mobileControls');
+
+let gameStarted = false;
+let optionsFrom = 'main';
+
+function showScreen(el) {
+  [mainMenu, optionsMenu, pauseMenu].forEach(m => m.classList.add('hidden'));
+  if (el) el.classList.remove('hidden');
+  updateHudVisibility();
+  updateMobileControls();
+}
+
+function updateHudVisibility() {
+  const inMain = !mainMenu.classList.contains('hidden');
+  const inOpts = !optionsMenu.classList.contains('hidden');
+  const hideHud = inMain || (inOpts && optionsFrom === 'main');
+  document.getElementById('hud').style.display = hideHud ? 'none' : '';
+  document.getElementById('hotbar').style.display = hideHud ? 'none' : '';
+}
+
+function updateMobileControls() {
+  if (!isMobile) { mobileControls.classList.add('hidden'); return; }
+  const inAnyMenu = !mainMenu.classList.contains('hidden')
+                 || !pauseMenu.classList.contains('hidden')
+                 || !optionsMenu.classList.contains('hidden');
+  mobileControls.classList.toggle('hidden', inAnyMenu);
+}
+
+document.getElementById('hud').style.display = 'none';
+document.getElementById('hotbar').style.display = 'none';
+updateMobileControls();
+
+document.getElementById('btnSingleplayer').addEventListener('click', () => {
+  if (isMobile) {
+    gameStarted = true;
+    showScreen(null);
+    tryEnterFullscreenLandscape();
+  } else {
+    requestLock();
+  }
+});
+document.getElementById('btnOptions').addEventListener('click', () => { optionsFrom = 'main'; showScreen(optionsMenu); });
+document.getElementById('btnPauseOptions').addEventListener('click', () => { optionsFrom = 'pause'; showScreen(optionsMenu); });
+document.getElementById('btnOptionsDone').addEventListener('click', () => { showScreen(optionsFrom === 'pause' ? pauseMenu : mainMenu); });
+
+document.getElementById('btnQuit').addEventListener('click', () => {
+  if (!confirm('Вы уверены, что хотите выйти?')) return;
+  window.close();
+  document.body.innerHTML =
+    '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;' +
+    'background:#000;color:#fff;flex-direction:column;gap:16px;">' +
+    '<div class="mc-title small">Спасибо за игру!</div>' +
+    '<div style="color:#aaa">Можно закрыть вкладку.</div></div>';
+});
+
+document.getElementById('btnResume').addEventListener('click', () => {
+  if (isMobile) { showScreen(null); }
+  else if (fallbackMode) { showScreen(null); }
+  else { requestLock(); }
+});
+
+document.getElementById('btnMainMenu').addEventListener('click', () => {
+  gameStarted = false;
+  fallbackMode = false;
+  if (document.pointerLockElement) document.exitPointerLock();
+  document.getElementById('lockError').style.display = 'none';
+  showScreen(mainMenu);
+});
+
+/* =========================================================
+   СЛАЙДЕРЫ И ЧЕКБОКСЫ
+   ========================================================= */
+function bindSlider(id, valId, key, fmt, onChange) {
+  const input = document.getElementById(id);
+  const val = document.getElementById(valId);
+  input.value = settings[key];
+  val.textContent = fmt(settings[key]);
+  function updateFill() {
+    const min = parseFloat(input.min), max = parseFloat(input.max);
+    const pct = ((parseFloat(input.value) - min) / (max - min)) * 100;
+    input.style.setProperty('--val', pct + '%');
+  }
+  updateFill();
+  input.addEventListener('input', () => {
+    settings[key] = parseFloat(input.value);
+    val.textContent = fmt(settings[key]);
+    updateFill();
+    if (onChange) onChange();
+  });
+}
+function bindCheckbox(id, key, onChange) {
+  const el = document.getElementById(id);
+  el.checked = !!settings[key];
+  el.addEventListener('change', () => {
+    settings[key] = el.checked;
+    if (onChange) onChange(el.checked);
+  });
+}
+
+bindSlider('optFov', 'optFovVal', 'fov', v => String(Math.round(v)), applyFov);
+bindSlider('optSens', 'optSensVal', 'sensitivity', v => v.toFixed(1));
+bindSlider('optRender', 'optRenderVal', 'renderDistance', v => String(Math.round(v)), applyRenderDistance);
+bindSlider('optVol', 'optVolVal', 'volume', v => Math.round(v) + '%');
+bindCheckbox('optInvertY', 'invertY');
+bindCheckbox('optFullscreen', 'fullscreen', on => {
+  if (on) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (document.fullscreenElement) document.exitFullscreen();
+});
+document.addEventListener('fullscreenchange', () => {
+  settings.fullscreen = !!document.fullscreenElement;
+  document.getElementById('optFullscreen').checked = settings.fullscreen;
+});
+
+/* =========================================================
+   ЦИКЛ
+   ========================================================= */
+let lastTime = performance.now();
+let frames = 0, fpsTimer = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  let dt = (now - lastTime) / 1000;
+  lastTime = now;
+  if (dt > 0.1) dt = 0.1;
+  frames++; fpsTimer += dt;
+  if (fpsTimer >= 0.5) { fps = Math.round(frames / fpsTimer); frames = 0; fpsTimer = 0; updateInfo(); }
+  updatePlayer(dt);
+  updateHighlight();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  checkOrientation();
+});
+
+animate();
+</script>
+</body>
+</html>
